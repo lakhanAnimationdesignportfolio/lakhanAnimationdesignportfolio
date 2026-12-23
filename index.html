@@ -431,25 +431,88 @@ document.addEventListener("DOMContentLoaded",function(){
  new MutationObserver(add).observe(grid,{childList:true});add();
 });
 </script>
-<script id="row-start-js">
+<style id="cat-frame">
+/* Har category ka apna ek fixed frame size */
+#work .thumb{height:auto;min-height:0;padding:0}
+#work .dim-chip{font-size:0}
+#work .dim-chip::after{content:attr(data-frame);font-size:10px}
+#work .grid{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:flex-start;gap:16px}
+#work .card{flex:0 0 auto}
+#work .grid .empty{width:100%}
+@media(max-width:850px){#work .grid{display:grid;align-items:start;gap:10px}}
+</style>
+<script id="cat-frame-js">
 document.addEventListener("DOMContentLoaded",function(){
+ /* Frame size badalna ho to yahan number badlein: [chaudai, unchai] */
+ var SIZES={"Packaging Design":[1620,1080],"Graphic Design":[1920,1080],"Poster Design":[1200,1697],"InDesign":[1200,1697],"Wedding":[1200,1697],"Illustration":[1080,1080],"Promotional infographic Creatives":[1080,1350],"Motion Graphics":[1920,1080]};
  var grid=document.getElementById("grid");
- function mark(){
+ function fit(){
   var list=projects.filter(function(p){return active==="All Work"||p.group===active;});
-  grid.querySelectorAll(".card").forEach(function(c,i){
-   c.style.gridColumnStart=list[i]&&(!i||list[i-1].group!==list[i].group)?"1":"";
+  var cards=grid.querySelectorAll(".card"),wide=window.innerWidth>850,W=grid.clientWidth;
+  var maxH=Math.max(180,(window.innerHeight-72-48)/2-82),col=0,pad=0;
+  cards.forEach(function(c,i){
+   var p=list[i];if(!p)return;
+   var s=SIZES[p.group]||[1620,1080],r=s[0]/s[1];
+   /* jitne frame poori width bharein: patle frame 6 tak, chaude 3 ya 4 */
+   var n=Math.min(6,Math.max(3,Math.ceil((W+16)/(maxH*r+16)-0.15)));
+   var count=list.filter(function(x){return x.group===p.group;}).length;
+   if(count===n-1&&count>2)n=count;
+   var w=Math.floor((W-1-(n-1)*16)/n);
+   col=i&&list[i-1].group===p.group?(col+1)%n:0;
+   var last=col===n-1||!list[i+1]||list[i+1].group!==p.group;
+   c.style.width=wide?w+"px":"";
+   /* adhoori row beech mein, dono side barabar jagah */
+   if(col===0){var len=1;while(len<n&&list[i+len]&&list[i+len].group===p.group)len++;pad=Math.max(0,Math.floor((W-1-len*w-(len-1)*16)/2));}
+   c.style.marginLeft=wide&&col===0?pad+"px":"";
+   c.style.marginRight=wide&&last?Math.max(0,W-1-pad-(col+1)*w-col*16)+"px":"";
+   c.style.gridColumnStart=!wide&&col===0&&(!i||list[i-1].group!==p.group)?"1":"";
+   c.querySelector(".thumb").style.aspectRatio=s[0]+"/"+s[1];
+   var chip=c.querySelector(".dim-chip");if(chip)chip.setAttribute("data-frame","Frame "+s[0]+"×"+s[1]);
   });
  }
- new MutationObserver(mark).observe(grid,{childList:true});mark();
+ new MutationObserver(fit).observe(grid,{childList:true});
+ window.addEventListener("resize",fit);
+ fit();
 });
 </script>
-<style id="fixed-frame">
-/* Har frame 3:2 = 1620 x 1080 px design */
-#work .thumb{height:auto;min-height:0;padding:0;aspect-ratio:3/2}
-#work .dim-chip{font-size:0}
-#work .dim-chip::after{content:"Frame: 1620 × 1080 px";font-size:10px}
-@media(min-width:851px){#work .grid{grid-template-columns:repeat(3,minmax(0,calc(max(180px,(100vh - 72px - 48px)/2 - 82px)*1.5 + 2px)));justify-content:center}}
+<style id="gallery-icons">
+.gbtn{height:40px;padding:0 16px;border-radius:30px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;font-weight:600}
+.gbtn:hover{background:var(--accent);color:#000}
+.carousel-controls{flex-wrap:wrap}
 </style>
+<script id="gallery-icons-js">
+document.addEventListener("DOMContentLoaded",function(){
+ var bar=document.querySelector(".carousel-controls"),car=document.getElementById("carousel");
+ if(!bar||!car)return;
+ function btn(text,label,fn){var b=document.createElement("button");b.type="button";b.className="gbtn";b.textContent=text;b.title=label;b.onclick=fn;return b;}
+ var mode="all",original=renderCarousel;
+ renderCarousel=function(){
+  if(mode!=="motion"||!videos.length){original();return;}
+  if(vio)vio.disconnect();
+  var list=[];while(list.length<6)list=list.concat(videos);
+  list.concat(list).forEach(function(v){car.appendChild(vslide(v));});
+  car.style.animationDuration=Math.max(35,list.length*6)+"s";
+ };
+ function show(m){
+  mode=m;car.innerHTML="";renderCarousel();
+  var pb=document.getElementById("pauseBtn");if(pb&&pb.textContent==="▶")pb.click();
+ }
+ /* Motion: moving gallery mein sirf videos */
+ var motion=btn("🎬 Motion","Sirf motion videos dikhayein",function(){
+  if(!videos.length){alert("Abhi koi video nahi hai.");return;}
+  show("motion");
+ });
+ /* Mix: videos aur designs dono, ghole hue */
+ var mix=btn("🔀 Mix","Videos aur designs dono dikhayein",function(){
+  show("all");
+  var kids=[].slice.call(car.children),half=kids.length/2,order=[];
+  for(var i=0;i<half;i++)order.splice(Math.floor(Math.random()*(order.length+1)),0,i);
+  order.forEach(function(k){car.appendChild(kids[k]);});
+  order.forEach(function(k){car.appendChild(kids[k+half]);});
+ });
+ bar.insertBefore(mix,bar.firstChild);bar.insertBefore(motion,mix);
+});
+</script>
 </head>
 <body>
 <div id="bgGlow" aria-hidden="true" data-late="1"><i></i><i></i><i></i><i></i></div>
