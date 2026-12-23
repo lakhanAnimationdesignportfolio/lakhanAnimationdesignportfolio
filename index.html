@@ -513,6 +513,15 @@ document.addEventListener("DOMContentLoaded",function(){
  bar.insertBefore(mix,bar.firstChild);bar.insertBefore(motion,mix);
 });
 </script>
+<style id="tools-align">
+/* 14 tools = 7 x 2, poori width, beech mein */
+.software-section .software-grid-exact{display:flex;flex-wrap:wrap;justify-content:center;gap:24px 20px;padding:0}
+.software-section .software-grid-exact .software-card{flex:0 0 calc((100% - 121px)/7);min-width:0}
+.software-section .software-icon{width:100%;max-width:195px;height:auto;aspect-ratio:13/12}
+.software-section .software-card span{letter-spacing:1px}
+@media(max-width:850px){.software-section .software-grid-exact .software-card{flex-basis:calc((100% - 61px)/4)}}
+@media(max-width:520px){.software-section .software-grid-exact{gap:20px 12px}.software-section .software-grid-exact .software-card{flex-basis:calc((100% - 25px)/3)}.software-section .software-card span{font-size:9px}.software-section .software-icon img{max-width:100%}}
+</style>
 </head>
 <body>
 <div id="bgGlow" aria-hidden="true" data-late="1"><i></i><i></i><i></i><i></i></div>
